@@ -362,8 +362,8 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                         mLauncher.getIApplicationThread(), "QuickstepLaunch"),
                 "Lawnchair");
         IRemoteCallback endCallback = completeRunnableListCallback(onEndCallback);
-        options.setOnAnimationAbortListener(endCallback);
-        options.setOnAnimationFinishedListener(endCallback);
+        if (LawnchairQuickstepCompat.ATLEAST_V) options.setOnAnimationAbortListener(endCallback);
+        if (LawnchairQuickstepCompat.ATLEAST_V) options.setOnAnimationFinishedListener(endCallback);
         return new ActivityOptionsWrapper(options, onEndCallback);
     }
 
