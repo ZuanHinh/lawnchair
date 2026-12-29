@@ -46,7 +46,7 @@ public class RemoteAnimationTargetCompat {
         TransitionUtil.LeafTaskFilter taskFilter = new TransitionUtil.LeafTaskFilter();
         return wrap(info, t, leashMap, (change) -> {
             // Intra-task activity -> activity transitions should be categorized as apps.
-            if (change.getActivityComponent() != null) return true;
+            if (android.os.Build.VERSION.SDK_INT >= 35 && change.getActivityComponent() != null) return true;
             return taskFilter.test(change);
         });
     }
@@ -63,7 +63,7 @@ public class RemoteAnimationTargetCompat {
             SurfaceControl.Transaction t, ArrayMap<SurfaceControl, SurfaceControl> leashMap) {
         return wrap(info, t, leashMap, (change) -> {
             // Intra-task activity -> activity transitions should be categorized as apps.
-            if (change.getActivityComponent() != null) return false;
+            if (android.os.Build.VERSION.SDK_INT >= 35 && change.getActivityComponent() != null) return false;
             return wallpapers
                     ? TransitionUtil.isWallpaper(change) : TransitionUtil.isNonApp(change);
         });
