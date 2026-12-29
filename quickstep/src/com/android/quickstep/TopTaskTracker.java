@@ -202,6 +202,7 @@ public class TopTaskTracker extends ISplitScreenListener.Stub
             return new CachedTaskInfo(Arrays.asList(tasks));
         }
 
+        if (android.os.Build.VERSION.SDK_INT < 35) mOrderedTaskList.clear();
         if (mOrderedTaskList.isEmpty()) {
             RunningTaskInfo[] tasks = TraceHelper.allowIpcs("getCachedTopTask.false", () ->
                     ActivityManagerWrapper.getInstance().getRunningTasks(
