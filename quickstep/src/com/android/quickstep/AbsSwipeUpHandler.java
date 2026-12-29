@@ -1587,7 +1587,7 @@ public abstract class AbsSwipeUpHandler<T extends RecentsViewContainer,
             boolean hasValidLeash = runningTaskTarget != null
                     && runningTaskTarget.leash != null
                     && runningTaskTarget.leash.isValid();
-            boolean appCanEnterPip = !mDeviceState.isPipActive()
+            boolean appCanEnterPip = android.os.Build.VERSION.SDK_INT >= 35 && !mDeviceState.isPipActive()
                     && hasValidLeash
                     && runningTaskTarget.allowEnterPip
                     && runningTaskTarget.taskInfo.pictureInPictureParams != null
