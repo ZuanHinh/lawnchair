@@ -91,6 +91,13 @@ fun AppDrawerPreferences(
         PreferenceGroup(heading = stringResource(R.string.style)) {
             ColorPreference(preference = prefs2.appDrawerBackgroundColor)
             SliderPreference(
+                label = stringResource(id = R.string.drawer_blur),
+                adapter = prefs.drawerBlur.getAdapter(),
+                step = 5,
+                valueRange = 0..80,
+                showUnit = "dp",
+            )
+            SliderPreference(
                 label = stringResource(id = R.string.background_opacity),
                 adapter = prefs.drawerOpacity.getAdapter(),
                 step = 0.1f,

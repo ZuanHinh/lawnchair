@@ -165,15 +165,15 @@ public class BaseDepthController {
         boolean hasOpaqueBg = mLauncher.getScrimView().isFullyOpaque();
         boolean isSurfaceOpaque = !mHasContentBehindLauncher && hasOpaqueBg && !mPauseBlurs;
 
-        float blurAmount;
-        if (enableScalingRevealHomeAnimation()) {
-            blurAmount = mapDepthToBlur(depth);
-        } else {
-            blurAmount = depth;
-        }
+        // 0dp on the home screen, rising to DRAWER_BLUR_DP with the swipe. None in recents.
+        final float DRAWER_BLUR_DP = app.lawnchair.preferences.PreferenceManager
+                .getInstance(mLauncher).getDrawerBlur().get();
+        float blurAmount = mHasContentBehindLauncher
+                ? 0f : Math.max(0f, Math.min(depth / 0.6f, 1f));
+        float maxBlurPx = DRAWER_BLUR_DP * mLauncher.getResources().getDisplayMetrics().density;
         mCurrentBlur = !mCrossWindowBlursEnabled || hasOpaqueBg || mPauseBlurs
                 ? 0
-                : (int) (blurAmount * mMaxBlurRadius);
+                : (int) (blurAmount * maxBlurPx);
 
         SurfaceControl.Transaction transaction = new SurfaceControl.Transaction()
                 .setBackgroundBlurRadius(mSurface, mCurrentBlur)
