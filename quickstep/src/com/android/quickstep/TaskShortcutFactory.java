@@ -388,7 +388,7 @@ public interface TaskShortcutFactory {
             return Settings.Global.getInt(
                     container.asContext().getContentResolver(),
                     Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) != 0
-                    && !enableDesktopWindowingMode();
+                    && (android.os.Build.VERSION.SDK_INT < 35 || !enableDesktopWindowingMode());
         }
     };
 
@@ -432,6 +432,40 @@ public interface TaskShortcutFactory {
             dismissTaskMenuView();
             mTarget.getStatsLogManager().logger().withItemInfo(mTaskView.getFirstItemInfo())
                     .log(LauncherEvent.LAUNCHER_SYSTEM_SHORTCUT_PIN_TAP);
+        }
+    }
+
+    TaskShortcutFactory KILL_APP = new TaskShortcutFactory() {
+        @Override
+        public List<SystemShortcut> getShortcuts(RecentsViewContainer container,
+                                                 TaskContainer taskContainer) {
+            return Collections.singletonList(new KillSystemShortcut(container, taskContainer));
+        }
+    };
+
+    class KillSystemShortcut extends SystemShortcut<RecentsViewContainer> {
+
+        private final TaskView mTaskView;
+        private final Task mTask;
+
+        public KillSystemShortcut(RecentsViewContainer target,
+                                  TaskContainer taskContainer) {
+            super(R.drawable.ic_close, R.string.task_menu_force_stop, target,
+                    taskContainer.getItemInfo(), taskContainer.getTaskView());
+            mTaskView = taskContainer.getTaskView();
+            mTask = taskContainer.getTask();
+        }
+
+        @Override
+        public void onClick(View view) {
+            dismissTaskMenuView();
+            try {
+                android.app.ActivityManagerNative.getDefault()
+                        .forceStopPackage(mTask.key.getPackageName(), mTask.key.userId);
+                mTaskView.getRecentsView().dismissTask(mTaskView, true, true);
+            } catch (RemoteException e) {
+                Log.e("KillSystemShortcut", "Force stop failed", e);
+            }
         }
     }
 
