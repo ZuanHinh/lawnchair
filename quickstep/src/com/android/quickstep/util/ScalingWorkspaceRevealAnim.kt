@@ -178,9 +178,15 @@ class ScalingWorkspaceRevealAnim(
         // Needed to avoid text artefacts during the scale animation.
         workspace.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         hotseat.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        // The drawer can be opened while this animation still runs. Keep the dock hidden then.
+        val keepDockHidden = {
+            if (launcher.stateManager.state == LauncherState.ALL_APPS) hotseat.alpha = MIN_ALPHA
+        }
+        animation.addOnFrameListener { keepDockHidden() }
         animation.addListener(
             AnimatorListeners.forEndCallback(
                 Runnable {
+                    keepDockHidden()
                     workspace.setLayerType(View.LAYER_TYPE_NONE, null)
                     hotseat.setLayerType(View.LAYER_TYPE_NONE, null)
                 }
