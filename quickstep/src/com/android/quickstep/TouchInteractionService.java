@@ -305,7 +305,9 @@ public class TouchInteractionService extends Service {
         }
 
         @BinderThread
-        public void onSystemUiStateChanged(@SystemUiStateFlags long stateFlags) {
+        public void onSystemUiStateChanged(int intFlags) {
+            // Android 14 SystemUI sends the flags as an int.
+            final long stateFlags = intFlags & 0xFFFFFFFFL;
             MAIN_EXECUTOR.execute(() -> executeForTouchInteractionService(tis -> {
                 long lastFlags = tis.mDeviceState.getSystemUiStateFlags();
                 tis.mDeviceState.setSystemUiFlags(stateFlags);
