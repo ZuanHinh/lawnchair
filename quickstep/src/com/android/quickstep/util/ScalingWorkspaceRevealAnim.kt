@@ -175,6 +175,8 @@ class ScalingWorkspaceRevealAnim(
             }
         }
 
+        addCloseBlur(launcher)
+
         // Needed to avoid text artefacts during the scale animation.
         workspace.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         hotseat.setLayerType(View.LAYER_TYPE_HARDWARE, null)
@@ -192,6 +194,43 @@ class ScalingWorkspaceRevealAnim(
                 }
             )
         )
+    }
+
+    /** Home screen starts blurred and sharpens as the app closes. */
+    private fun addCloseBlur(launcher: QuickstepLauncher) {
+        val parent = launcher.dragLayer.viewRootImpl?.surfaceControl ?: return
+        if (!launcher.windowManager.isCrossWindowBlurEnabled) return
+        val maxRadius =
+            app.lawnchair.preferences.PreferenceManager.getInstance(launcher).drawerBlur.get() *
+                launcher.resources.displayMetrics.density
+        if (maxRadius <= 0f) return
+
+        var layer: android.view.SurfaceControl? = null
+        fun remove() {
+            layer?.let { android.view.SurfaceControl.Transaction().remove(it).apply() }
+            layer = null
+        }
+        animation.addListener(
+            object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationStart(animator: android.animation.Animator) {
+                    layer = android.view.SurfaceControl.Builder()
+                        .setName("Close blur layer")
+                        .setParent(parent)
+                        .setOpaque(false)
+                        .setHidden(false)
+                        .setEffectLayer()
+                        .build()
+                }
+
+                override fun onAnimationEnd(animator: android.animation.Animator) = remove()
+            }
+        )
+        animation.addOnFrameListener { frame ->
+            val radius = ((1f - frame.animatedFraction) * maxRadius).toInt()
+            layer?.takeIf { it.isValid }?.let {
+                android.view.SurfaceControl.Transaction().setBackgroundBlurRadius(it, radius).apply()
+            }
+        }
     }
 
     fun getAnimators(): AnimatorSet {

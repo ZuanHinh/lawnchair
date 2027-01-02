@@ -1095,6 +1095,8 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                     .setHidden(false)
                     .setEffectLayer()
                     .build();
+            // Without this the layer is never blurred.
+            depthController.useBlurLayer(dimLayer);
 
             backgroundRadiusAnim.addListener(AnimatorListeners.forEndCallback(() ->
                     new SurfaceControl.Transaction().remove(dimLayer).apply()));
@@ -2198,6 +2200,19 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
     }
 
     public static class LaunchDepthController extends DepthController {
+        private SurfaceControl mBlurLayer;
+
+        void useBlurLayer(SurfaceControl layer) {
+            mBlurLayer = layer;
+            super.setSurface(layer);
+        }
+
+        @Override
+        protected void setSurface(SurfaceControl surface) {
+            // Keep the blur layer when the launcher surface is reported on draw.
+            super.setSurface(mBlurLayer != null && mBlurLayer.isValid() ? mBlurLayer : surface);
+        }
+
         public LaunchDepthController(QuickstepLauncher launcher) {
             super(launcher);
             try {
