@@ -1306,7 +1306,9 @@ public abstract class AbsSwipeUpHandler<T extends RecentsViewContainer,
             return NEW_TASK;
         } else if (mIsMotionPaused) {
             return RECENTS;
-        } else if (isScrollingToNewTask) {
+        } else if (isScrollingToNewTask && Math.abs(mRecentsView.getNextPage()
+                - mRecentsView.getRunningTaskIndex()) == 1) {
+            // A slow release can only move to a neighbouring card.
             return NEW_TASK;
         }
         return velocity.y < 0 && mCanSlowSwipeGoHome ? HOME : LAST_TASK;
