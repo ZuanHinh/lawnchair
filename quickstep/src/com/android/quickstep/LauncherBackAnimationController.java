@@ -288,7 +288,7 @@ public class LauncherBackAnimationController {
         // Side note: startBack is never called during the post-commit phase if the back gesture
         // was committed (not cancelled). BackAnimationController prevents that. Therefore we
         // don't have to handle that case.
-        mProgressAnimator.removeOnBackCancelledFinishCallback();
+        if (android.os.Build.VERSION.SDK_INT >= 35) mProgressAnimator.removeOnBackCancelledFinishCallback();
 
         mBackInProgress = true;
         RemoteAnimationTarget appTarget = backEvent.getDepartingAnimationTarget();
