@@ -922,4 +922,7 @@
     <!-- Message shown when all home screen views are removed -->
     <string name="home_screen_all_views_removed_msg">Home screen cleared</string>
     <string name="drawer_blur">App drawer blur</string>
+    <string name="app_blur_label">App open and close blur</string>
+    <string name="app_blur">Blur strength</string>
+    <string name="app_blur_duration">Blur duration</string>
 </resources>

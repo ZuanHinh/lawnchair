@@ -57,6 +57,8 @@ class PreferenceManager private constructor(private val context: Context) :
 
     val drawerOpacity = FloatPref("pref_drawerOpacity", 1F, recreate)
     val drawerBlur = IntPref("pref_drawerBlur", 40, recreate)
+    val appBlur = IntPref("pref_appBlur", 40)
+    val appBlurDuration = IntPref("pref_appBlurDuration", 300)
     val coloredBackgroundLightness = FloatPref("pref_coloredBackgroundLightness", 0.9F, recreate)
     val feedProvider = StringPref("pref_feedProvider", "")
     val ignoreFeedWhitelist = BoolPref("pref_ignoreFeedWhitelist", false)

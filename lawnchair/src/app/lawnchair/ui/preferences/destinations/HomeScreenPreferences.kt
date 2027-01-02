@@ -145,6 +145,22 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.show_sys_ui_scrim),
             )
         }
+        PreferenceGroup(heading = stringResource(id = R.string.app_blur_label)) {
+            SliderPreference(
+                label = stringResource(id = R.string.app_blur),
+                adapter = prefs.appBlur.getAdapter(),
+                step = 5,
+                valueRange = 0..80,
+                showUnit = "dp",
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.app_blur_duration),
+                adapter = prefs.appBlurDuration.getAdapter(),
+                step = 50,
+                valueRange = 100..600,
+                showUnit = "ms",
+            )
+        }
         PreferenceGroup(heading = stringResource(id = R.string.layout)) {
             val columns by prefs.workspaceColumns.getAdapter()
             val rows by prefs.workspaceRows.getAdapter()

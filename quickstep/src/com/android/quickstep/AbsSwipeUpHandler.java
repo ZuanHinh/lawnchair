@@ -1258,6 +1258,18 @@ public abstract class AbsSwipeUpHandler<T extends RecentsViewContainer,
             return LAST_TASK;
         }
 
+        // A light diagonal flick must not switch apps before the cards are ready,
+        // and no gesture here may skip over several cards.
+        if (endTarget == NEW_TASK && mRecentsView != null) {
+            boolean upwardFlick = !hasTargets() && velocityPxPerMs.y < 0
+                    && -velocityPxPerMs.y > Math.abs(velocityPxPerMs.x) * 0.5f;
+            boolean farCard = Math.abs(mRecentsView.getNextPage()
+                    - mRecentsView.getRunningTaskIndex()) > 1;
+            if (upwardFlick || farCard) {
+                return LAST_TASK;
+            }
+        }
+
         TaskView nextPageTaskView = mRecentsView != null
                 ? mRecentsView.getNextPageTaskView() : null;
         TaskView currentPageTaskView = mRecentsView != null
